@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Agri-Partner — Full MUI Prototype</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+<style>
+  body { margin: 0; background: #F5F5F5; font-family: 'IBM Plex Sans', sans-serif; }
+  #root { min-height: 100vh; }
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script crossorigin src="https://unpkg.com/@mui/material@5.15.10/umd/material-ui.production.min.js"></script>
+
+<script type="text/babel" data-type="module">
+
+const {
+  createTheme, ThemeProvider, CssBaseline,
+  Box, Stack, Typography, Chip, Button, IconButton,
+  TextField, InputAdornment,
+  Popover, SwipeableDrawer, Divider,
+  List, ListItem, ListItemButton, ListItemIcon, ListItemText,
+  Checkbox, Snackbar, Alert, Menu, MenuItem,
+  ToggleButtonGroup, ToggleButton, useMediaQuery,
+  Table, TableHead, TableBody, TableRow, TableCell, TableContainer, Paper,
+  Tabs, Tab
+} = MaterialUI;
+
+// ════════════════════════════════════════════════
+// THEME — BFC's design tokens
+// ════════════════════════════════════════════════
+const bfcTheme = createTheme({
+  palette: {
+    primary:    { main: '#43a047', light: '#86EFAC', dark: '#15803D', contrastText: '#ffffff' },
+    error:      { main: '#f44336' },
+    info:       { main: '#1976d2' },
+    success:    { main: '#43a047' },
+    warning:    { main: '#ffa000' },
+    background: { default: '#F5F5F5', paper: '#ffffff' },
+    text:       { primary: 'rgba(0,0,0,0.87)', secondary: 'rgba(0,0,0,0.6)' },
+    divider:    'rgba(0,0,0,0.12)',
+    teal:       { main: '#00897b', light: '#e0f2f1' },
+    lightblue:  { main: '#1565c0', light: '#e1f5fe' },
+    deeppurple: { main: '#5e35b1', light: '#ede7f6' },
+    deeporange: { main: '#f4511e', light: '#fff3e0' },
+    grey100:    { main: '#f5f5f5' },
+  },
+  typography: {
+    fontFamily: '"IBM Plex Sans", sans-serif',
+    h5:        { fontSize: '1.5rem',    lineHeight: 1.334, letterSpacing: 0 },
+    h6:        { fontSize: '1.25rem',   fontWeight: 500, lineHeight: 1.6, letterSpacing: '0.15px' },
+    body1:     { fontSize: '1rem',      lineHeight: 1.5,  letterSpacing: '0.15px' },
+    body2:     { fontSize: '0.875rem',  lineHeight: 1.43, letterSpacing: '0.17px' },
+    caption:   { fontSize: '0.75rem',   lineHeight: 1.66, letterSpacing: '0.4px' },
+    button:    { fontSize: '0.875rem',  fontWeight: 500, lineHeight: '24px', letterSpacing: '0.4px', textTransform: 'none' },
+    subtitle1: { fontSize: '1rem',      fontWeight: 500, lineHeight: 1.5,  letterSpacing: '0.15px' },
+    subtitle2: { fontSize: '0.875rem',  fontWeight: 500, lineHeight: 1.57, letterSpacing: '0.1px' },
+    overline:  { fontSize: '0.75rem',   fontWeight: 700, lineHeight: 2.66, letterSpacing: '1px', textTransform: 'uppercase' },
+  },
+  shape: { borderRadius: 12 },
+  components: {
+    MuiButton: { styleOverrides: { root: { borderRadius: 12, textTransform: 'none' } } },
+    MuiChip:   { styleOverrides: { root: { borderRadius: '100px', fontFamily: '"IBM Plex Sans", sans-serif' } } },
+  }
+});
+
+// ════════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════════
+const ALL_INTERESTS = ['Buy FOM', 'Sell Biomass', 'Rent Tractor', 'Driver'];
+const ALL_TAGS      = ['Aggregator', 'Vendor', 'Certified Operator'];
+
+const PARTNERS = [
+  {
+    id: '225557', name: 'G Venkatareddy', phone: '9948536700',
+    interests: ['Sell Biomass', 'Buy FOM', 'Driver'],
+    tags: ['Aggregator'],
+    location: 'Gampalagudem, AP', sub: 'Kothapalle',
+    area: '5.0 Acres', crop: 'Rice', distance: '7.33 km', status: 'Updated',
+  },
+  {
+    id: '225326', name: 'Ramrao', phone: '9440781833',
+    interests: ['Sell Biomass', 'Buy FOM'],
+    tags: [],
+    location: 'Gampalagudem, AP', sub: 'Peda Komira',
+    area: '15.0 Acres', crop: 'Rice', distance: '7.31 km', status: 'Updated',
+  },
+  {
+    id: '225408', name: 'V Mariamma', phone: '7780632796',
+    interests: ['Sell Biomass'],
+    tags: ['Aggregator', 'Vendor'],
+    location: 'Yerrupalem, TG', sub: 'Bheemavaram',
+    area: '5.0 Acres', crop: 'Rice', distance: '9.79 km', status: 'Updated',
+  },
+  {
+    id: '82538', name: 'Neelam Gopal Rao', phone: '9985755187',
+    interests: ['Rent Tractor', 'Buy FOM'],
+    tags: ['Certified Operator'],
+    location: 'Kalluru, TG', sub: 'Talluru',
+    area: '6.0 Acres', crop: 'Rice', distance: '10.56 km', status: 'Updated',
+  },
+  {
+    id: '80042', name: 'Bachula Ramesh', phone: '6300870170',
+    interests: ['Sell Biomass', 'Buy FOM'],
+    tags: ['Aggregator'],
+    location: 'Yerrupalem, TG', sub: 'Yerrupalem',
+    area: '5.0 Acres', crop: 'Rice', distance: '8.89 km', status: 'Updated',
+  },
+];
+
+// ════════════════════════════════════════════════
+// CHIP STYLES — shared
+// ════════════════════════════════════════════════
+const DotIcon = ({ color }) => (
+  <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: color, flexShrink: 0 }} />
+);
+
+const interestChipSx = {
+  bgcolor: 'teal.light',
+  color: 'teal.main',
+  fontSize: '0.8125rem',
+  height: 26,
+  pl: '10px',
+  '& .MuiChip-label': { pl: '6px', pr: '12px' },
+  '& .MuiChip-icon, & .MuiChip-iconSmall': { ml: 0, mr: 0 },
+  '&:hover': { bgcolor: '#c5e9e6' },
+};
+
+const tagChipSx = {
+  bgcolor: 'deeppurple.light',
+  color: 'deeppurple.main',
+  fontSize: '0.8125rem',
+  height: 26,
+  pl: '10px',
+  '& .MuiChip-label': { pl: '6px', pr: '12px' },
+  '& .MuiChip-icon, & .MuiChip-iconSmall': { ml: 0, mr: 0 },
+  '&:hover': { bgcolor: '#dccef0' },
+};
+
+const addChipSx = {
+  bgcolor: 'transparent',
+  color: 'primary.main',
+  fontSize: '0.8125rem',
+  height: 26,
+  border: '1.5px dashed',
+  borderColor: 'primary.light',
+  '& .MuiChip-label': { px: 1.25 },
+  '& .MuiChip-icon': { color: 'primary.main', ml: '8px', mr: '-4px' },
+  '&:hover': { bgcolor: 'rgba(67,160,71,0.06)', borderColor: 'primary.main', borderStyle: 'solid' },
+};
+
+// Section label (the "INTERESTS — WHAT THEY OFFER" header used above chip rows)
+function SectionLabel({ kind, children }) {
+  const color = kind === 'interest' ? 'teal.main' : 'deeppurple.main';
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1 }}>
+      <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: color }} />
+      <Typography variant="overline" sx={{ color, fontSize: '0.6875rem' }}>
+        {children}
+      </Typography>
+    </Box>
+  );
+}
+
+// ════════════════════════════════════════════════
+// PICKER LIST — shared by Popover & Drawer (also by Filter)
+// ════════════════════════════════════════════════
+function PickerList({ workingInterests, workingTags, onToggle, dense = false }) {
+  const itemPy = dense ? 0.5 : 1;
+  return (
+    <Box>
+      <Box sx={{ px: 2, pt: 1.5, pb: 0.5, display: 'flex', alignItems: 'center', gap: 0.75 }}>
+        <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'teal.main' }} />
+        <Typography variant="overline" sx={{ color: 'teal.main', lineHeight: 1.6, fontSize: '0.6875rem' }}>
+          Interests — what they offer
+        </Typography>
+      </Box>
+      <List dense disablePadding>
+        {ALL_INTERESTS.map(item => {
+          const checked = workingInterests.has(item);
+          return (
+            <ListItem key={item} disablePadding>
+              <ListItemButton onClick={() => onToggle('interest', item)} sx={{ py: itemPy, pl: 2 }}>
+                <ListItemIcon sx={{ minWidth: 36 }}>
+                  <Checkbox edge="start" checked={checked} tabIndex={-1} disableRipple size="small" sx={{ p: 0.5 }} />
+                </ListItemIcon>
+                <ListItemText
+                  primary={item}
+                  primaryTypographyProps={{ variant: 'body2', sx: { fontWeight: checked ? 500 : 400 } }}
+                />
+              </ListItemButton>
+            </ListItem>
+          );
+        })}
+      </List>
+
+      <Divider sx={{ my: 0.5 }} />
+
+      <Box sx={{ px: 2, pt: 1.5, pb: 0.5, display: 'flex', alignItems: 'center', gap: 0.75 }}>
+        <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'deeppurple.main' }} />
+        <Typography variant="overline" sx={{ color: 'deeppurple.main', lineHeight: 1.6, fontSize: '0.6875rem' }}>
+          Tags — what they are
+        </Typography>
+      </Box>
+      <List dense disablePadding>
+        {ALL_TAGS.map(item => {
+          const checked = workingTags.has(item);
+          return (
+            <ListItem key={item} disablePadding>
+              <ListItemButton onClick={() => onToggle('tag', item)} sx={{ py: itemPy, pl: 2 }}>
+                <ListItemIcon sx={{ minWidth: 36 }}>
+                  <Checkbox edge="start" checked={checked} tabIndex={-1} disableRipple size="small" sx={{ p: 0.5 }} />
+                </ListItemIcon>
+                <ListItemText
+                  primary={item}
+                  primaryTypographyProps={{ variant: 'body2', sx: { fontWeight: checked ? 500 : 400 } }}
+                />
+              </ListItemButton>
+            </ListItem>
+          );
+        })}
+      </List>
+    </Box>
+  );
+}
+
+// ════════════════════════════════════════════════
+// 1. FILTER DROPDOWN (used on List View toolbar)
+// ════════════════════════════════════════════════
+function InterestsTagsFilter() {
+  const [anchorEl, setAnchorEl] = React.useState(null);
+  const [selectedInterests, setSelectedInterests] = React.useState(new Set());
+  const [selectedTags, setSelectedTags] = React.useState(new Set());
+
+  const open = Boolean(anchorEl);
+  const totalSelected = selectedInterests.size + selectedTags.size;
+  const label = totalSelected === 0
+    ? 'All Interests / Tags'
+    : `${totalSelected} selected`;
+
+  const handleToggle = (type, item) => {
+    if (type === 'interest') {
+      const next = new Set(selectedInterests);
+      next.has(item) ? next.delete(item) : next.add(item);
+      setSelectedInterests(next);
+    } else {
+      const next = new Set(selectedTags);
+      next.has(item) ? next.delete(item) : next.add(item);
+      setSelectedTags(next);
+    }
+  };
+
+  return (
+    <>
+      <Button
+        variant="outlined"
+        size="small"
+        onClick={(e) => setAnchorEl(e.currentTarget)}
+        endIcon={<span className="material-icons" style={{ fontSize: 18 }}>arrow_drop_down</span>}
+        sx={{
+          borderColor: totalSelected > 0 ? 'primary.main' : 'divider',
+          bgcolor: totalSelected > 0 ? 'rgba(67,160,71,0.06)' : 'transparent',
+          color: totalSelected > 0 ? 'primary.main' : 'text.primary',
+          fontWeight: 500,
+          fontSize: '0.8125rem',
+          height: 32,
+        }}
+      >
+        {label}
+      </Button>
+
+      <Popover
+        open={open}
+        anchorEl={anchorEl}
+        onClose={() => setAnchorEl(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+        PaperProps={{
+          sx: { width: 320, mt: 1, borderRadius: 2, boxShadow: '0 16px 40px rgba(0,0,0,0.14)' }
+        }}
+      >
+        <Box sx={{ px: 1.5, py: 1.25 }}>
+          <TextField
+            size="small"
+            fullWidth
+            placeholder="Search interests or tags…"
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <span className="material-icons" style={{ fontSize: 18, color: 'rgba(0,0,0,0.6)' }}>search</span>
+                </InputAdornment>
+              ),
+            }}
+          />
+        </Box>
+        <Divider />
+        <Box sx={{ maxHeight: 360, overflowY: 'auto' }}>
+          <PickerList
+            workingInterests={selectedInterests}
+            workingTags={selectedTags}
+            onToggle={handleToggle}
+          />
+        </Box>
+        <Divider />
+        <Box sx={{ px: 2, py: 1.25, display: 'flex', justifyContent: 'space-between', bgcolor: '#FAFBFC' }}>
+          <Button
+            size="small"
+            onClick={() => { setSelectedInterests(new Set()); setSelectedTags(new Set()); }}
+            sx={{ color: 'text.secondary' }}
+          >
+            Clear all
+          </Button>
+          <Button variant="contained" size="small" disableElevation onClick={() => setAnchorEl(null)}>
+            Apply
+          </Button>
+        </Box>
+      </Popover>
+    </>
+  );
+}
+
+// ════════════════════════════════════════════════
+// 2. LIST VIEW — table with two-row labeled chip cells
+// ════════════════════════════════════════════════
+function ListView() {
+  return (
+    <Box>
+      {/* Page header */}
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2.5 }}>
+        <Typography variant="h5">Agri-Partner</Typography>
+        <Stack direction="row" spacing={1}>
+          <ToggleButtonGroup value="list" exclusive size="small" sx={{
+            '& .MuiToggleButton-root': { px: 2, py: 0.5, fontSize: '0.8125rem', textTransform: 'none' }
+          }}>
+            <ToggleButton value="list">
+              <span className="material-icons" style={{ fontSize: 16, marginRight: 6 }}>view_list</span>
+              List
+            </ToggleButton>
+            <ToggleButton value="map">
+              <span className="material-icons" style={{ fontSize: 16, marginRight: 6 }}>map</span>
+              Map
+            </ToggleButton>
+          </ToggleButtonGroup>
+          <Button variant="contained" disableElevation startIcon={<span className="material-icons" style={{ fontSize: 18 }}>add</span>}>
+            Agri-Partner
+          </Button>
+        </Stack>
+      </Box>
+
+      {/* Filter toolbar */}
+      <Box sx={{
+        bgcolor: '#F5F5F5', borderRadius: 1.5, p: 1.5, mb: 2,
+        display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap',
+      }}>
+        <Button
+          variant="outlined" size="small"
+          startIcon={<span className="material-icons" style={{ fontSize: 18 }}>tune</span>}
+          sx={{ borderColor: 'divider', color: 'text.primary', fontWeight: 500 }}
+        >
+          Filters
+        </Button>
+        <TextField
+          size="small"
+          placeholder="Agri_partner Id, Name, contact no"
+          sx={{ flex: 1, minWidth: 280, bgcolor: 'background.paper' }}
+          InputProps={{
+            startAdornment: (
+              <InputAdornment position="start">
+                <span className="material-icons" style={{ fontSize: 18, color: 'rgba(0,0,0,0.6)' }}>search</span>
+              </InputAdornment>
+            ),
+          }}
+        />
+        <Typography variant="caption" sx={{ color: 'text.secondary', ml: 'auto' }}>
+          Total Acreage: 18,253.60 · Total Farmers: 2333
+        </Typography>
+      </Box>
+
+      {/* Filter chips row */}
+      <Stack direction="row" spacing={1} sx={{ mb: 1.5, flexWrap: 'wrap', gap: 1 }}>
+        <Button variant="outlined" size="small" endIcon={<span className="material-icons" style={{ fontSize: 18 }}>arrow_drop_down</span>}
+          sx={{ borderColor: 'divider', color: 'text.primary', fontWeight: 500, fontSize: '0.8125rem' }}>
+          All Valid
+        </Button>
+        <InterestsTagsFilter />
+        <Button variant="outlined" size="small" endIcon={<span className="material-icons" style={{ fontSize: 18 }}>arrow_drop_down</span>}
+          sx={{ borderColor: 'divider', color: 'text.primary', fontWeight: 500, fontSize: '0.8125rem' }}>
+          All Villages
+        </Button>
+        <Button variant="outlined" size="small" endIcon={<span className="material-icons" style={{ fontSize: 18 }}>arrow_drop_down</span>}
+          sx={{ borderColor: 'divider', color: 'text.primary', fontWeight: 500, fontSize: '0.8125rem' }}>
+          All Crops
+        </Button>
+      </Stack>
+
+      {/* Quick-filter chips */}
+      <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
+        <Chip label="No acreage (73)" size="small" sx={{ bgcolor: 'grey.200', fontSize: '0.75rem' }} />
+        <Chip label="Bank details missing (2091)" size="small" sx={{ bgcolor: 'grey.200', fontSize: '0.75rem' }} />
+        <Chip label="Location flagged (1555)" size="small" sx={{ bgcolor: 'grey.200', fontSize: '0.75rem' }} />
+      </Stack>
+
+      {/* Table */}
+      <TableContainer component={Paper} elevation={0} sx={{ border: 1, borderColor: 'divider', borderRadius: 1.5 }}>
+        <Table>
+          <TableHead sx={{ bgcolor: '#F5F5F5' }}>
+            <TableRow>
+              <TableCell sx={{ fontWeight: 500, fontSize: '0.75rem', color: 'text.secondary', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Partner ID</TableCell>
+              <TableCell sx={{ fontWeight: 500, fontSize: '0.75rem', color: 'text.secondary', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Name</TableCell>
+              <TableCell sx={{ fontWeight: 500, fontSize: '0.75rem', color: 'text.secondary', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Interests / Tags</TableCell>
+              <TableCell sx={{ fontWeight: 500, fontSize: '0.75rem', color: 'text.secondary', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Location (GIS Village)</TableCell>
+              <TableCell sx={{ fontWeight: 500, fontSize: '0.75rem', color: 'text.secondary', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Area / Crop</TableCell>
+              <TableCell sx={{ fontWeight: 500, fontSize: '0.75rem', color: 'text.secondary', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Distance</TableCell>
+              <TableCell sx={{ fontWeight: 500, fontSize: '0.75rem', color: 'text.secondary', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Status</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {PARTNERS.map(p => (
+              <TableRow key={p.id} hover>
+                <TableCell sx={{ verticalAlign: 'top' }}>
+                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>{p.id}</Typography>
+                </TableCell>
+                <TableCell sx={{ verticalAlign: 'top' }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>{p.name}</Typography>
+                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>{p.phone}</Typography>
+                </TableCell>
+                <TableCell sx={{ verticalAlign: 'top', minWidth: 280 }}>
+                  <Stack spacing={0.75}>
+                    {/* Interests row */}
+                    <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                      {p.interests.map(item => (
+                        <Chip key={item} label={item} size="small"
+                          icon={<DotIcon color="teal.main" />}
+                          sx={interestChipSx} />
+                      ))}
+                    </Stack>
+                    {/* Tags row */}
+                    {p.tags.length > 0 && (
+                      <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                        {p.tags.map(item => (
+                          <Chip key={item} label={item} size="small"
+                            icon={<DotIcon color="deeppurple.main" />}
+                            sx={tagChipSx} />
+                        ))}
+                      </Stack>
+                    )}
+                  </Stack>
+                </TableCell>
+                <TableCell sx={{ verticalAlign: 'top' }}>
+                  <Stack direction="row" alignItems="center" spacing={0.25}>
+                    <span className="material-icons" style={{ fontSize: 14, color: '#43a047' }}>place</span>
+                    <Typography variant="body2" sx={{ color: '#0b57d0', fontWeight: 500 }}>{p.location}</Typography>
+                  </Stack>
+                  <Typography variant="caption" sx={{ color: 'text.secondary', fontStyle: 'italic', pl: 2 }}>({p.sub})</Typography>
+                </TableCell>
+                <TableCell sx={{ verticalAlign: 'top' }}>
+                  <Typography variant="body2" sx={{ fontWeight: 500 }}>{p.area}</Typography>
+                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>{p.crop}</Typography>
+                </TableCell>
+                <TableCell sx={{ verticalAlign: 'top' }}>
+                  <Typography variant="body2">{p.distance}</Typography>
+                </TableCell>
+                <TableCell sx={{ verticalAlign: 'top' }}>
+                  <Chip label={p.status.toUpperCase()} size="small" sx={{
+                    bgcolor: 'lightblue.light', color: 'lightblue.main',
+                    height: 22, fontSize: '0.6875rem', fontWeight: 600,
+                  }} />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+
+      {/* Legend */}
+      <Box sx={{
+        mt: 2.5, p: 2.5, bgcolor: 'background.paper',
+        borderRadius: 1.5, border: 1, borderColor: 'divider',
+        display: 'flex', gap: 4, flexWrap: 'wrap', alignItems: 'flex-start',
+      }}>
+        <Typography variant="overline" sx={{ color: 'text.secondary', alignSelf: 'center', fontSize: '0.6875rem' }}>
+          Legend
+        </Typography>
+        <Divider orientation="vertical" flexItem />
+        <Box>
+          <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mb: 1 }}>
+            <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: 'teal.main' }} />
+            <Typography variant="overline" sx={{ color: 'teal.main', fontSize: '0.6875rem' }}>Interests</Typography>
+          </Stack>
+          <Stack direction="row" spacing={0.5}>
+            <Chip label="Sell Biomass" size="small" icon={<DotIcon color="teal.main" />} sx={interestChipSx} />
+            <Chip label="Buy FOM" size="small" icon={<DotIcon color="teal.main" />} sx={interestChipSx} />
+          </Stack>
+        </Box>
+        <Divider orientation="vertical" flexItem />
+        <Box>
+          <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mb: 1 }}>
+            <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: 'deeppurple.main' }} />
+            <Typography variant="overline" sx={{ color: 'deeppurple.main', fontSize: '0.6875rem' }}>Tags</Typography>
+          </Stack>
+          <Stack direction="row" spacing={0.5}>
+            <Chip label="Aggregator" size="small" icon={<DotIcon color="deeppurple.main" />} sx={tagChipSx} />
+            <Chip label="Certified Operator" size="small" icon={<DotIcon color="deeppurple.main" />} sx={tagChipSx} />
+          </Stack>
+        </Box>
+      </Box>
+    </Box>
+  );
+}
+
+// ════════════════════════════════════════════════
+// 3. EDITOR (re-used on Detail View)
+// ════════════════════════════════════════════════
+function InterestsTagsEditor({ forceMobile = false }) {
+  const isMobileMQ = useMediaQuery('(max-width:640px)');
+  const isMobile = forceMobile || isMobileMQ;
+
+  const [interests, setInterests] = React.useState(new Set(['Buy FOM', 'Sell Biomass', 'Rent Tractor']));
+  const [tags, setTags] = React.useState(new Set(['Aggregator', 'Certified Operator']));
+  const [working, setWorking] = React.useState(null);
+  const [anchorEl, setAnchorEl] = React.useState(null);
+  const [drawerOpen, setDrawerOpen] = React.useState(false);
+  const [longPressAnchor, setLongPressAnchor] = React.useState(null);
+  const [longPressChip, setLongPressChip] = React.useState(null);
+  const longPressTimer = React.useRef(null);
+  const [snack, setSnack] = React.useState(null);
+
+  const openEditor = (event) => {
+    setWorking({ interests: new Set(interests), tags: new Set(tags) });
+    if (isMobile) setDrawerOpen(true);
+    else setAnchorEl(event.currentTarget);
+  };
+
+  const closeEditor = (commit) => {
+    if (commit && working) {
+      setInterests(working.interests);
+      setTags(working.tags);
+      setSnack({ severity: 'success', msg: 'Interests & tags updated' });
+    }
+    setWorking(null);
+    setAnchorEl(null);
+    setDrawerOpen(false);
+  };
+
+  const handleToggle = (type, item) => {
+    if (!working) return;
+    const next = { interests: new Set(working.interests), tags: new Set(working.tags) };
+    const setRef = type === 'interest' ? next.interests : next.tags;
+    setRef.has(item) ? setRef.delete(item) : setRef.add(item);
+    setWorking(next);
+  };
+
+  const startLongPress = (e, type, item) => {
+    if (!isMobile) return;
+    const currentTarget = e.currentTarget;
+    longPressTimer.current = setTimeout(() => {
+      setLongPressChip({ type, item });
+      setLongPressAnchor(currentTarget);
+    }, 500);
+  };
+  const cancelLongPress = () => clearTimeout(longPressTimer.current);
+
+  const handleQuickRemove = () => {
+    if (!longPressChip) return;
+    const { type, item } = longPressChip;
+    if (type === 'interest') {
+      const next = new Set(interests); next.delete(item); setInterests(next);
+    } else {
+      const next = new Set(tags); next.delete(item); setTags(next);
+    }
+    setSnack({ severity: 'info', msg: `Removed "${item}"` });
+    setLongPressAnchor(null);
+    setLongPressChip(null);
+  };
+
+  const handleQuickEdit = () => {
+    setLongPressAnchor(null);
+    setLongPressChip(null);
+    setWorking({ interests: new Set(interests), tags: new Set(tags) });
+    setDrawerOpen(true);
+  };
+
+  const popoverOpen = Boolean(anchorEl);
+
+  return (
+    <Box>
+      <SectionLabel kind="interest">Interests — what they offer</SectionLabel>
+      <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mb: 2.5 }}>
+        {Array.from(interests).map(item => (
+          <Chip key={item} label={item} size="small"
+            icon={<DotIcon color="teal.main" />}
+            onClick={openEditor}
+            onMouseDown={(e) => startLongPress(e, 'interest', item)}
+            onMouseUp={cancelLongPress}
+            onMouseLeave={cancelLongPress}
+            onTouchStart={(e) => startLongPress(e, 'interest', item)}
+            onTouchEnd={cancelLongPress}
+            sx={interestChipSx}
+          />
+        ))}
+        <Chip icon={<span className="material-icons" style={{ fontSize: 16 }}>add</span>}
+          label="Add" size="small" onClick={openEditor} sx={addChipSx} />
+      </Stack>
+
+      <SectionLabel kind="tag">Tags — what they are</SectionLabel>
+      <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+        {Array.from(tags).map(item => (
+          <Chip key={item} label={item} size="small"
+            icon={<DotIcon color="deeppurple.main" />}
+            onClick={openEditor}
+            onMouseDown={(e) => startLongPress(e, 'tag', item)}
+            onMouseUp={cancelLongPress}
+            onMouseLeave={cancelLongPress}
+            onTouchStart={(e) => startLongPress(e, 'tag', item)}
+            onTouchEnd={cancelLongPress}
+            sx={tagChipSx}
+          />
+        ))}
+        <Chip icon={<span className="material-icons" style={{ fontSize: 16 }}>add</span>}
+          label="Add" size="small" onClick={openEditor} sx={addChipSx} />
+      </Stack>
+
+      {/* Desktop popover */}
+      <Popover
+        open={popoverOpen && !isMobile}
+        anchorEl={anchorEl}
+        onClose={() => closeEditor(true)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+        PaperProps={{ sx: { width: 340, mt: 1, borderRadius: 2, boxShadow: '0 16px 40px rgba(0,0,0,0.14)' } }}
+      >
+        {working && (
+          <>
+            <Box sx={{ px: 2, pt: 1.75, pb: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>Edit Interests &amp; Tags</Typography>
+              <IconButton size="small" onClick={() => closeEditor(false)}>
+                <span className="material-icons" style={{ fontSize: 18 }}>close</span>
+              </IconButton>
+            </Box>
+            <Box sx={{ px: 1.5, pb: 1.25 }}>
+              <TextField size="small" fullWidth placeholder="Search…"
+                InputProps={{
+                  startAdornment: <InputAdornment position="start"><span className="material-icons" style={{ fontSize: 18, color: 'rgba(0,0,0,0.6)' }}>search</span></InputAdornment>
+                }}
+              />
+            </Box>
+            <Divider />
+            <Box sx={{ maxHeight: 320, overflowY: 'auto' }}>
+              <PickerList workingInterests={working.interests} workingTags={working.tags} onToggle={handleToggle} />
+            </Box>
+            <Divider />
+            <Box sx={{ px: 2, py: 1.25, display: 'flex', justifyContent: 'space-between', alignItems: 'center', bgcolor: '#FAFBFC' }}>
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                <strong style={{ color: '#111' }}>{working.interests.size + working.tags.size}</strong> selected · {working.interests.size} interests, {working.tags.size} tags
+              </Typography>
+              <Button variant="contained" size="small" disableElevation onClick={() => closeEditor(true)}>Done</Button>
+            </Box>
+          </>
+        )}
+      </Popover>
+
+      {/* Mobile drawer */}
+      <SwipeableDrawer
+        anchor="bottom"
+        open={drawerOpen && isMobile}
+        onClose={() => closeEditor(false)}
+        onOpen={() => {}}
+        disableSwipeToOpen
+        PaperProps={{ sx: { borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '82%' } }}
+      >
+        {working && (
+          <Box sx={{ display: 'flex', flexDirection: 'column', height: '70vh' }}>
+            <Box sx={{ display: 'flex', justifyContent: 'center', pt: 1.25, pb: 0.5 }}>
+              <Box sx={{ width: 40, height: 5, borderRadius: 3, bgcolor: 'grey.300' }} />
+            </Box>
+            <Box sx={{ px: 2, pb: 1.25, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Button onClick={() => closeEditor(false)} sx={{ minWidth: 60, color: 'text.secondary' }}>Cancel</Button>
+              <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>Interests &amp; Tags</Typography>
+              <Box sx={{ width: 60 }} />
+            </Box>
+            <Box sx={{ px: 2, pb: 1.5 }}>
+              <TextField size="small" fullWidth placeholder="Search…"
+                InputProps={{
+                  startAdornment: <InputAdornment position="start"><span className="material-icons" style={{ fontSize: 20, color: 'rgba(0,0,0,0.6)' }}>search</span></InputAdornment>
+                }}
+              />
+            </Box>
+            <Divider />
+            <Box sx={{ flex: 1, overflowY: 'auto' }}>
+              <PickerList workingInterests={working.interests} workingTags={working.tags} onToggle={handleToggle} />
+            </Box>
+            <Divider />
+            <Box sx={{ px: 2, py: 2, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+              <Typography variant="body2" sx={{ flex: 1, color: 'text.secondary' }}>
+                <strong style={{ color: '#111' }}>{working.interests.size + working.tags.size}</strong> selected
+              </Typography>
+              <Button variant="contained" disableElevation onClick={() => closeEditor(true)}>Done</Button>
+            </Box>
+          </Box>
+        )}
+      </SwipeableDrawer>
+
+      {/* Long press menu */}
+      <Menu
+        open={Boolean(longPressAnchor)}
+        anchorEl={longPressAnchor}
+        onClose={() => { setLongPressAnchor(null); setLongPressChip(null); }}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+      >
+        <MenuItem onClick={handleQuickEdit}>
+          <ListItemIcon><span className="material-icons" style={{ fontSize: 18 }}>edit</span></ListItemIcon>
+          <ListItemText primary="Edit" primaryTypographyProps={{ variant: 'body2' }} />
+        </MenuItem>
+        <MenuItem onClick={handleQuickRemove} sx={{ color: 'error.main' }}>
+          <ListItemIcon><span className="material-icons" style={{ fontSize: 18, color: '#f44336' }}>delete</span></ListItemIcon>
+          <ListItemText primary="Remove" primaryTypographyProps={{ variant: 'body2' }} />
+        </MenuItem>
+      </Menu>
+
+      <Snackbar open={Boolean(snack)} autoHideDuration={2000} onClose={() => setSnack(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}>
+        {snack && <Alert severity={snack.severity} variant="filled" sx={{ borderRadius: 2 }}>{snack.msg}</Alert>}
+      </Snackbar>
+    </Box>
+  );
+}
+
+// ════════════════════════════════════════════════
+// 4. DETAIL VIEW (desktop + mobile)
+// ════════════════════════════════════════════════
+function DetailDesktop() {
+  return (
+    <Box>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2.5 }}>
+        <Stack direction="row" spacing={1.5} alignItems="center">
+          <IconButton size="small"><span className="material-icons">arrow_back</span></IconButton>
+          <Typography variant="subtitle2" sx={{ fontWeight: 700, letterSpacing: '0.04em' }}>AGRI-PARTNER ID: 225408</Typography>
+          <Chip label="UPDATED" size="small" sx={{
+            bgcolor: 'lightblue.light', color: 'lightblue.main',
+            height: 22, fontSize: '0.6875rem', fontWeight: 600
+          }} />
+        </Stack>
+        <Stack direction="row" spacing={1}>
+          <Button variant="outlined" color="error" size="small">Mark Invalid</Button>
+          <Button variant="contained" color="primary" size="small" disableElevation>Confirm</Button>
+        </Stack>
+      </Box>
+
+      <Typography variant="h5" sx={{ fontWeight: 600, mb: 0.75 }}>V Mariamma</Typography>
+      <Stack direction="row" spacing={0.75} alignItems="center" sx={{ color: 'text.secondary', mb: 0.5 }}>
+        <span className="material-icons" style={{ fontSize: 16, opacity: 0.6 }}>location_on</span>
+        <Typography variant="caption">SC Colony, Bheemavaram, Telangana, India</Typography>
+      </Stack>
+      <Stack direction="row" spacing={0.75} alignItems="center" sx={{ color: 'text.secondary', mb: 3 }}>
+        <span className="material-icons" style={{ fontSize: 16, opacity: 0.6 }}>phone</span>
+        <Typography variant="caption">+91-7780632796</Typography>
+      </Stack>
+
+      <Divider sx={{ mb: 3 }} />
+
+      <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>Basic Information</Typography>
+
+      <InterestsTagsEditor />
+    </Box>
+  );
+}
+
+function DetailMobile() {
+  return (
+    <Box sx={{ width: 390, mx: 'auto', position: 'relative', bgcolor: '#1F2937', borderRadius: '38px', p: '10px', boxShadow: '0 24px 64px rgba(0,0,0,0.24)' }}>
+      <Box sx={{ position: 'absolute', top: 10, left: '50%', transform: 'translateX(-50%)', width: 120, height: 28, bgcolor: '#1F2937', borderRadius: '0 0 18px 18px', zIndex: 10 }} />
+      <Box sx={{ bgcolor: 'background.paper', borderRadius: '28px', overflow: 'hidden', height: 780, display: 'flex', flexDirection: 'column' }}>
+        <Box sx={{ height: 44, px: 3.5, display: 'flex', alignItems: 'flex-end', pb: 0.5, justifyContent: 'space-between' }}>
+          <Typography variant="caption" sx={{ fontWeight: 600 }}>9:41</Typography>
+          <Box sx={{ display: 'flex', gap: 0.5 }}>
+            <span className="material-icons" style={{ fontSize: 14 }}>signal_cellular_4_bar</span>
+            <span className="material-icons" style={{ fontSize: 14 }}>battery_full</span>
+          </Box>
+        </Box>
+        <Box sx={{ px: 2, py: 1.5, bgcolor: '#F7F8FA', borderBottom: 1, borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          <span className="material-icons" style={{ fontSize: 20 }}>arrow_back</span>
+          <Typography variant="caption" sx={{ flex: 1, fontWeight: 700, letterSpacing: '0.02em' }}>AGRI-PARTNER ID: 225408</Typography>
+          <Chip label="UPDATED" size="small" sx={{ bgcolor: 'lightblue.light', color: 'lightblue.main', height: 18, fontSize: '0.625rem', fontWeight: 600 }} />
+        </Box>
+        <Box sx={{ flex: 1, overflowY: 'auto', p: 2.5 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
+            <Box>
+              <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>V Mariamma</Typography>
+              <Stack direction="row" spacing={0.5} alignItems="center" sx={{ color: 'text.secondary' }}>
+                <span className="material-icons" style={{ fontSize: 13, opacity: 0.6 }}>location_on</span>
+                <Typography variant="caption">SC Colony, Bheemavaram</Typography>
+              </Stack>
+              <Stack direction="row" spacing={0.5} alignItems="center" sx={{ color: 'text.secondary' }}>
+                <span className="material-icons" style={{ fontSize: 13, opacity: 0.6 }}>phone</span>
+                <Typography variant="caption">+91-7780632796</Typography>
+              </Stack>
+            </Box>
+            <Stack direction="row" spacing={0.75}>
+              <Button variant="outlined" color="error" size="small" sx={{ minWidth: 0, px: 1, fontSize: '0.6875rem' }}>Invalid</Button>
+              <Button variant="contained" color="primary" size="small" disableElevation sx={{ minWidth: 0, px: 1, fontSize: '0.6875rem' }}>Confirm</Button>
+            </Stack>
+          </Box>
+          <Divider sx={{ mb: 2 }} />
+          <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1.75 }}>Basic Information</Typography>
+          <InterestsTagsEditor forceMobile />
+        </Box>
+      </Box>
+    </Box>
+  );
+}
+
+// ════════════════════════════════════════════════
+// FRAME WRAPPERS
+// ════════════════════════════════════════════════
+function DesktopWrap({ children }) {
+  return (
+    <Box sx={{
+      maxWidth: 1200, mx: 'auto', bgcolor: 'background.paper',
+      borderRadius: 2, boxShadow: '0 4px 24px rgba(0,0,0,0.08)',
+      minHeight: 820, overflow: 'visible',
+    }}>
+      <Box sx={{ height: 36, px: 1.75, display: 'flex', alignItems: 'center', gap: 1, bgcolor: '#F7F8FA', borderBottom: 1, borderColor: 'divider', borderRadius: '8px 8px 0 0' }}>
+        <Stack direction="row" spacing={0.75}>
+          <Box sx={{ width: 11, height: 11, borderRadius: '50%', bgcolor: '#FF5F57' }} />
+          <Box sx={{ width: 11, height: 11, borderRadius: '50%', bgcolor: '#FEBC2E' }} />
+          <Box sx={{ width: 11, height: 11, borderRadius: '50%', bgcolor: '#28C840' }} />
+        </Stack>
+        <Box sx={{ flex: 1, maxWidth: 400, mx: 'auto', bgcolor: '#fff', border: 1, borderColor: 'divider', borderRadius: 1, px: 1.5, py: 0.5 }}>
+          <Typography variant="caption" sx={{ color: 'text.secondary' }}>app.biofuelcircle.com</Typography>
+        </Box>
+      </Box>
+      <Box sx={{ p: 4, pb: 10 }}>{children}</Box>
+    </Box>
+  );
+}
+
+// ════════════════════════════════════════════════
+// APP — top-level with view tabs
+// ════════════════════════════════════════════════
+function App() {
+  const [view, setView] = React.useState('list');
+
+  return (
+    <ThemeProvider theme={bfcTheme}>
+      <CssBaseline />
+      <Box sx={{ p: 3, minHeight: '100vh' }}>
+        {/* View tabs */}
+        <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
+          <Tabs
+            value={view}
+            onChange={(_, v) => setView(v)}
+            sx={{
+              bgcolor: 'background.paper', p: 0.5, borderRadius: 2,
+              boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
+              minHeight: 'unset',
+              '& .MuiTab-root': {
+                textTransform: 'none', minHeight: 40, py: 1, px: 2.5,
+                fontSize: '0.8125rem', fontFamily: '"IBM Plex Sans", sans-serif',
+                borderRadius: '8px',
+              },
+              '& .MuiTabs-indicator': { display: 'none' },
+              '& .Mui-selected': { bgcolor: 'primary.main', color: 'primary.contrastText !important' },
+            }}
+          >
+            <Tab value="list" label="List View" icon={<span className="material-icons" style={{ fontSize: 16 }}>view_list</span>} iconPosition="start" />
+            <Tab value="detail-desktop" label="Detail (Desktop)" icon={<span className="material-icons" style={{ fontSize: 16 }}>desktop_windows</span>} iconPosition="start" />
+            <Tab value="detail-mobile" label="Detail (Mobile)" icon={<span className="material-icons" style={{ fontSize: 16 }}>smartphone</span>} iconPosition="start" />
+          </Tabs>
+        </Box>
+
+        {/* Banner */}
+        <Box sx={{
+          maxWidth: 1200, mx: 'auto', mb: 3,
+          bgcolor: '#F0FDF4', border: 1, borderColor: '#86EFAC',
+          borderRadius: 2, px: 2.25, py: 1.5,
+          display: 'flex', alignItems: 'center', gap: 1.5,
+        }}>
+          <span className="material-icons" style={{ color: '#15803D' }}>info</span>
+          <Typography variant="body2" sx={{ color: '#15803D' }}>
+            <strong>Try it:</strong>{' '}
+            {view === 'list' && 'Click "All Interests / Tags" to see the grouped filter dropdown.'}
+            {view === 'detail-desktop' && 'Click any chip to open the picker. Click "+ Add" to add new ones.'}
+            {view === 'detail-mobile' && 'Tap any chip to open the bottom sheet. Long-press for quick remove.'}
+          </Typography>
+        </Box>
+
+        {view === 'list' && <DesktopWrap><ListView /></DesktopWrap>}
+        {view === 'detail-desktop' && <DesktopWrap><DetailDesktop /></DesktopWrap>}
+        {view === 'detail-mobile' && <DetailMobile />}
+
+        {/* Dev note */}
+        <Box sx={{ maxWidth: 1200, mx: 'auto', mt: 4, p: 3, bgcolor: 'background.paper', borderRadius: 2, border: 1, borderColor: 'divider' }}>
+          <Typography variant="overline" sx={{ color: 'text.secondary', display: 'block', mb: 1, fontSize: '0.6875rem' }}>
+            For developers
+          </Typography>
+          <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1.5 }}>
+            Built with vanilla MUI v5 + IBM Plex Sans. Three reusable components devs can lift directly:
+          </Typography>
+          <Typography variant="body2" component="ul" sx={{ color: 'text.secondary', pl: 2.5, m: 0, mb: 1.5 }}>
+            <li><code>&lt;InterestsTagsFilter /&gt;</code> — the grouped dropdown for the list-view toolbar (uses MUI <code>&lt;Popover&gt;</code>)</li>
+            <li><code>&lt;InterestsTagsEditor /&gt;</code> — the detail-view editor with chip click ↔ Popover (desktop) / SwipeableDrawer (mobile). Responsive via <code>useMediaQuery</code></li>
+            <li><code>&lt;PickerList /&gt;</code> — the grouped checkbox list shared by both above. Single source of truth for sections + items</li>
+          </Typography>
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+            All design tokens (palette, typography, border radius) live in one <code>createTheme()</code> at the top — devs can merge with BFC's existing theme provider.
+          </Typography>
+        </Box>
+      </Box>
+    </ThemeProvider>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+
+</script>
+</body>
+</html>
